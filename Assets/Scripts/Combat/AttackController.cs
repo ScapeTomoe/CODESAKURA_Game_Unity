@@ -8,14 +8,18 @@ public class AttackController : MonoBehaviour
     [SerializeField] private Collider2D attackHitbox;
     [SerializeField] private float hitboxDistance = 1.2f;
 
+    // データがないときに使う値
+    [SerializeField] private int fallbackAttack = 10;
+    [SerializeField] private float fallbackAttackSpeed = 1f;
+
     [Header("通常攻撃(Jキー)")]
-    [SerializeField] private int normalDamage = 10;
+    // ダメージ = 攻撃力 × この倍率
+    [SerializeField] private float normalMultiplier = 1f;
     [SerializeField] private float normalInterval = 0.4f;
-    // 1回当てるたびに溜まるゲージ量
     [SerializeField] private float normalGauge = 8f;
 
     [Header("強化攻撃(Kキー)")]
-    [SerializeField] private int strongDamage = 30;
+    [SerializeField] private float strongMultiplier = 3f;
     [SerializeField] private float strongInterval = 1.0f;
     [SerializeField] private float strongRangeScale = 1.6f;
     [SerializeField] private float strongGauge = 20f;
@@ -25,6 +29,12 @@ public class AttackController : MonoBehaviour
     private Vector3 baseHitboxScale;
     private float nextAttackTime;
     private readonly List<Collider2D> results = new List<Collider2D>();
+
+    private int AttackPower =>
+        player.Data != null ? player.Data.attack : fallbackAttack;
+
+    private float AttackSpeed =>
+        player.Data != null ? player.Data.attackSpeed : fallbackAttackSpeed;
 
     private void Awake()
     {
@@ -43,14 +53,15 @@ public class AttackController : MonoBehaviour
 
         if (kb.jKey.wasPressedThisFrame)
         {
-            nextAttackTime = Time.time + normalInterval;
-            Attack(normalDamage, 1f, normalGauge);
+            // 攻撃速度が高いほど、次の攻撃までの待ち時間が短くなる
+            nextAttackTime = Time.time + normalInterval / AttackSpeed;
+            Attack(normalMultiplier, 1f, normalGauge);
         }
         else if (kb.kKey.wasPressedThisFrame)
         {
-            nextAttackTime = Time.time + strongInterval;
+            nextAttackTime = Time.time + strongInterval / AttackSpeed;
             Debug.Log("強化攻撃!");
-            Attack(strongDamage, strongRangeScale, strongGauge);
+            Attack(strongMultiplier, strongRangeScale, strongGauge);
         }
     }
 
@@ -63,8 +74,10 @@ public class AttackController : MonoBehaviour
         attackHitbox.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
     }
 
-    private void Attack(int damage, float rangeScale, float gaugeGain)
+    private void Attack(float multiplier, float rangeScale, float gaugeGain)
     {
+        int damage = Mathf.RoundToInt(AttackPower * multiplier);
+
         attackHitbox.transform.localScale = baseHitboxScale * rangeScale;
         Physics2D.SyncTransforms();
 
@@ -75,8 +88,6 @@ public class AttackController : MonoBehaviour
             if (col.TryGetComponent<IDamageable>(out var target))
             {
                 target.TakeDamage(damage);
-
-                // 当てた相手ごとにゲージが溜まる
                 gauge?.Add(gaugeGain);
             }
         }

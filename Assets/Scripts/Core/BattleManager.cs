@@ -3,10 +3,10 @@ using UnityEngine;
 
 public class BattleManager : MonoBehaviour
 {
-    [SerializeField] private HealthController player;
-    [SerializeField] private HealthController[] enemies;
+    // パーティー全員の状態を聞く相手
+    [SerializeField] private PartyManager party;
 
-    // 勝ち負けを表示する文字
+    [SerializeField] private HealthController[] enemies;
     [SerializeField] private TMP_Text resultText;
 
     private bool battleEnded;
@@ -23,7 +23,8 @@ public class BattleManager : MonoBehaviour
     {
         if (battleEnded) return;
 
-        if (player.IsDead)
+        // 仕様書5.3: 全員戦闘不能で失敗
+        if (party.AllDead)
         {
             EndBattle(false);
         }
@@ -60,10 +61,7 @@ public class BattleManager : MonoBehaviour
 
         Debug.Log("敗北…");
         ShowResult("DEFEAT");
-
-        player.GetComponent<PlayerController>().enabled = false;
-        player.GetComponent<AttackController>().enabled = false;
-        player.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
+        party.LockControl();
     }
 
     private void ShowResult(string message)

@@ -4,7 +4,6 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Slider))]
 public class HPBarUI : MonoBehaviour
 {
-    // HPを表示する相手(Inspectorで設定する)
     [SerializeField] private HealthController target;
 
     private Slider slider;
@@ -16,11 +15,22 @@ public class HPBarUI : MonoBehaviour
 
     private void Start()
     {
-        if (target != null)
-        {
-            slider.maxValue = target.MaxHP;
-            slider.value = target.CurrentHP;
-        }
+        Refresh();
+    }
+
+    // キャラ交代のときに、表示する相手を切り替えるために使う
+    public void SetTarget(HealthController newTarget)
+    {
+        target = newTarget;
+        Refresh();
+    }
+
+    // キャラによって最大HPが違うので、バーの長さの基準も更新する
+    private void Refresh()
+    {
+        if (target == null) return;
+        slider.maxValue = target.MaxHP;
+        slider.value = target.CurrentHP;
     }
 
     private void Update()

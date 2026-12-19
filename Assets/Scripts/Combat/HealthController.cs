@@ -2,21 +2,26 @@ using UnityEngine;
 
 public class HealthController : MonoBehaviour, IDamageable
 {
+    // キャラのデータ(あれば、HPはここから読む。敵などは空のままでよい)
+    [SerializeField] private CharacterData characterData;
+
+    // データがないときに使うHP
     [SerializeField] private int maxHP = 100;
 
     [Header("倒れたとき")]
-    // オンにすると、倒れたあとにこのオブジェクトが消える
     [SerializeField] private bool destroyOnDeath = false;
-    // 倒れてから消えるまでの時間(秒)
     [SerializeField] private float destroyDelay = 0.5f;
 
     public int CurrentHP { get; private set; }
-    public int MaxHP => maxHP;
     public bool IsDead => CurrentHP <= 0;
+
+    // データがあればその値、なければInspectorの値
+    public int MaxHP =>
+        characterData != null ? characterData.maxHP : maxHP;
 
     private void Awake()
     {
-        CurrentHP = maxHP;
+        CurrentHP = MaxHP;
     }
 
     public void TakeDamage(int damage)

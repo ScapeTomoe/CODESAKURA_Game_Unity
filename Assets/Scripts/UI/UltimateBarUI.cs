@@ -15,11 +15,20 @@ public class UltimateBarUI : MonoBehaviour
 
     private void Start()
     {
-        if (target != null)
-        {
-            slider.maxValue = target.Max;
-            slider.value = target.Current;
-        }
+        Refresh();
+    }
+
+    public void SetTarget(UltimateGauge newTarget)
+    {
+        target = newTarget;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        if (target == null) return;
+        slider.maxValue = target.Max;
+        slider.value = target.Current;
     }
 
     private void Update()

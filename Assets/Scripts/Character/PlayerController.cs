@@ -4,13 +4,18 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 5f;
+    // このキャラのデータ(Inspectorで設定する)
+    [SerializeField] private CharacterData characterData;
 
     // 今向いている方向(上下左右のどれか)。攻撃範囲などが使う
     public Vector2 Facing { get; private set; } = Vector2.down;
-
+    public CharacterData Data => characterData;
     private Rigidbody2D rb;
     private Vector2 moveInput;
+
+    // データがあればその値、なければ5を使う
+    private float MoveSpeed =>
+        characterData != null ? characterData.moveSpeed : 5f;
 
     private void Awake()
     {
@@ -21,7 +26,6 @@ public class PlayerController : MonoBehaviour
     {
         moveInput = ReadMoveInput();
 
-        // 動いているときだけ、向きを更新する
         if (moveInput != Vector2.zero)
         {
             Facing = ToFourDirections(moveInput);
@@ -30,7 +34,7 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.linearVelocity = moveInput * moveSpeed;
+        rb.linearVelocity = moveInput * MoveSpeed;
     }
 
     private Vector2 ReadMoveInput()
@@ -48,7 +52,6 @@ public class PlayerController : MonoBehaviour
         return new Vector2(x, y).normalized;
     }
 
-    // 斜め入力でも、上下左右のどれか1つに丸める
     private Vector2 ToFourDirections(Vector2 v)
     {
         if (Mathf.Abs(v.x) > Mathf.Abs(v.y))
