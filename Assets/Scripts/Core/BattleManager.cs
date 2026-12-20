@@ -7,6 +7,8 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private PartyManager party;
 
     [SerializeField] private HealthController[] enemies;
+// 敵を湧かせるスポナー
+[SerializeField] private EnemySpawner[] spawners;
     [SerializeField] private TMP_Text resultText;
     [Header("効果音")]
 [SerializeField] private AudioClip victorySound;
@@ -36,23 +38,39 @@ public class BattleManager : MonoBehaviour
         }
     }
 
-    private bool AllEnemiesDefeated()
-    {
-        if (enemies.Length == 0) return false;
+   private bool AllEnemiesDefeated()
+{
+    // 倒す相手が1つもないときは、勝ちにしない
+    if (enemies.Length == 0 && spawners.Length == 0) return false;
 
-        foreach (var enemy in enemies)
+    foreach (var enemy in enemies)
+    {
+        if (enemy != null && !enemy.IsDead)
         {
-            if (enemy != null && !enemy.IsDead)
-            {
-                return false;
-            }
+            return false;
         }
-        return true;
     }
+
+    // スポナーが全部出し終えて、出した敵が全員倒れているか
+    foreach (var spawner in spawners)
+    {
+        if (spawner != null && !spawner.IsCleared)
+        {
+            return false;
+        }
+    }
+    return true;
+}
 
     private void EndBattle(bool won)
 {
     battleEnded = true;
+
+    // 戦闘が終わったら、敵を湧かせるのをやめる
+    foreach (var spawner in spawners)
+    {
+        if (spawner != null) spawner.enabled = false;
+    }
 
     if (won)
     {

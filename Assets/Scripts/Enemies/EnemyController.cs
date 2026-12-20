@@ -63,6 +63,12 @@ public class EnemyController : MonoBehaviour
         }
     }
 
+    // スポナーから、追いかける相手(パーティー管理)を教えてもらう
+public void SetParty(PartyManager value)
+{
+    party = value;
+}
+
     private Transform FindNearestMember()
 {
     Transform nearest = null;
