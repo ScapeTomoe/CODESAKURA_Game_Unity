@@ -13,7 +13,10 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float attackRange = 1.3f;
     [SerializeField] private int attackDamage = 5;
     [SerializeField] private float attackInterval = 1.0f;
-
+    [Header("報酬")]
+// この敵を倒したときにもらえるお金
+[SerializeField] private int rewardMoney = 10;
+public int RewardMoney => rewardMoney;
     private Rigidbody2D rb;
     private HealthController health;
     private float nextAttackTime;

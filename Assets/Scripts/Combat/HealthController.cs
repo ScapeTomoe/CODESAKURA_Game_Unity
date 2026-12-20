@@ -14,7 +14,14 @@ public class HealthController : MonoBehaviour, IDamageable
 
     public int CurrentHP { get; private set; }
     public bool IsDead => CurrentHP <= 0;
-
+    // 誰かが倒れたときに知らせる(戦闘の集計用)
+public static event System.Action<HealthController> AnyDied;
+// Unityの設定次第で、前の再生の状態が残らないようにする
+[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+private static void ResetStatics()
+{
+    AnyDied = null;
+}
     // データがあればその値、なければInspectorの値
     public int MaxHP =>
         characterData != null ? characterData.maxHP : maxHP;
@@ -34,7 +41,7 @@ public class HealthController : MonoBehaviour, IDamageable
         if (IsDead)
         {
             Debug.Log($"{name} は倒れた!");
-
+            AnyDied?.Invoke(this);
             if (destroyOnDeath)
             {
                 Destroy(gameObject, destroyDelay);
