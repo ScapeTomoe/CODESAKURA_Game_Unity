@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ede699406bc76114da3ad34fada76a2b, type: 3}
+  m_Name: Akari
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterId: akari
+  characterName: "\u671D\u6BD4\u5948\u3042\u304B\u308A"
+  maxHP: 110
+  attack: 8
+  defense: 6
+  moveSpeed: 6
+  attackSpeed: 1.4
+  portrait: {fileID: 21300000, guid: aa7cfd321a8cd79448dea7bc47300a2b, type: 3}
+  animator: {fileID: 0}
+  attackSound: {fileID: 8300000, guid: 4684153fca0f85e43b0c1051d753a4d5, type: 3}

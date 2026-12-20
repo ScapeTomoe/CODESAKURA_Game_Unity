@@ -14,7 +14,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 moveInput;
 
     // データがあればその値、なければ5を使う
-    private float MoveSpeed =>
+    public float MoveSpeed =>
         characterData != null ? characterData.moveSpeed : 5f;
 
     private void Awake()

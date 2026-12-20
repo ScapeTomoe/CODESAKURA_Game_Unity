@@ -8,7 +8,9 @@ public class BattleManager : MonoBehaviour
 
     [SerializeField] private HealthController[] enemies;
     [SerializeField] private TMP_Text resultText;
-
+    [Header("効果音")]
+[SerializeField] private AudioClip victorySound;
+[SerializeField] private AudioClip defeatSound;
     private bool battleEnded;
 
     private void Start()
@@ -49,20 +51,22 @@ public class BattleManager : MonoBehaviour
     }
 
     private void EndBattle(bool won)
+{
+    battleEnded = true;
+
+    if (won)
     {
-        battleEnded = true;
-
-        if (won)
-        {
-            Debug.Log("勝利!");
-            ShowResult("VICTORY");
-            return;
-        }
-
-        Debug.Log("敗北…");
-        ShowResult("DEFEAT");
-        party.LockControl();
+        Debug.Log("勝利!");
+        Sfx.Play(victorySound);
+        ShowResult("VICTORY");
+        return;
     }
+
+    Debug.Log("敗北…");
+    Sfx.Play(defeatSound);
+    ShowResult("DEFEAT");
+    party.LockControl();
+}
 
     private void ShowResult(string message)
     {

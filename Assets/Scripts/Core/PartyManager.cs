@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class PartyManager : MonoBehaviour
 {
     [SerializeField] private GameObject[] members;
     [SerializeField] private CameraController cameraController;
-
+    [Header("効果音")]
+[SerializeField] private AudioClip switchSound;
     [Header("画面のバー")]
     [SerializeField] private HPBarUI hpBar;
     [SerializeField] private UltimateBarUI ultimateBar;
@@ -14,14 +16,13 @@ public class PartyManager : MonoBehaviour
         { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
 
     private int currentIndex;
-
-    // 戦闘が終わったあと、操作を受け付けなくする
     private bool locked;
 
-    // 今操作しているキャラ
     public GameObject CurrentMember => members[currentIndex];
-
-    // 全員が戦闘不能か
+    // 今操作しているキャラ
+    
+    // パーティー全員(敵が狙う相手を探すときに使う)
+    public GameObject[] Members => members;
     public bool AllDead
     {
         get
@@ -33,6 +34,44 @@ public class PartyManager : MonoBehaviour
             return true;
         }
     }
+
+    private void Awake()
+{
+    // Inspectorには5人全員を入れておき、ここで戦う4人に絞る
+    members = BuildParty();
+}
+
+private GameObject[] BuildParty()
+{
+    var result = new List<GameObject>();
+
+    foreach (var candidate in members)
+    {
+        bool chosen;
+        if (PartySelection.HasSelection)
+        {
+            // 編成画面で選ばれたキャラか
+            var data = candidate.GetComponent<PlayerController>().Data;
+            chosen = PartySelection.Contains(data);
+        }
+        else
+        {
+            // 編成を通っていないとき(TestSceneを直接Playしたとき)は左から4人
+            chosen = result.Count < 4;
+        }
+
+        if (chosen)
+        {
+            result.Add(candidate);
+        }
+        else
+        {
+            candidate.SetActive(false);
+        }
+    }
+
+    return result.ToArray();
+}
 
     private void Start()
     {
@@ -48,7 +87,6 @@ public class PartyManager : MonoBehaviour
     {
         if (locked) return;
 
-        // 操作中のキャラが倒れたら、生きている仲間に自動で交代する
         if (IsDead(CurrentMember))
         {
             int next = FindAliveIndex();
@@ -64,7 +102,6 @@ public class PartyManager : MonoBehaviour
 
         for (int i = 0; i < members.Length && i < SwitchKeys.Length; i++)
         {
-            // 倒れているキャラには交代できない
             if (i != currentIndex
                 && !IsDead(members[i])
                 && kb[SwitchKeys[i]].wasPressedThisFrame)
@@ -75,7 +112,7 @@ public class PartyManager : MonoBehaviour
         }
     }
 
-    // 全員の操作を止める(負けたときに呼ぶ)
+    // 全員の操作とAIを止める(負けたときに呼ぶ)
     public void LockControl()
     {
         locked = true;
@@ -90,7 +127,6 @@ public class PartyManager : MonoBehaviour
         return member.GetComponent<HealthController>().IsDead;
     }
 
-    // 今のキャラの次から順に、生きているキャラを探す(いなければ -1)
     private int FindAliveIndex()
     {
         for (int step = 1; step < members.Length; step++)
@@ -107,15 +143,23 @@ public class PartyManager : MonoBehaviour
         currentIndex = index;
         SetControlled(members[currentIndex], true);
         Focus();
+        Sfx.Play(switchSound);
 
         Debug.Log($"{members[currentIndex].name} に交代");
     }
 
+    // controlled=true なら人間が操作、false ならAIが動く(ロック中はどちらも止まる)
     private void SetControlled(GameObject member, bool controlled)
     {
         member.GetComponent<PlayerController>().enabled = controlled;
         member.GetComponent<AttackController>().enabled = controlled;
         member.GetComponent<UltimateAttack>().enabled = controlled;
+
+        var ai = member.GetComponent<AllyAI>();
+        if (ai != null)
+        {
+            ai.enabled = !controlled && !locked;
+        }
 
         if (!controlled)
         {

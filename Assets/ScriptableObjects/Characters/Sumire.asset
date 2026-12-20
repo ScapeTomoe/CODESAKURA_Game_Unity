@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ede699406bc76114da3ad34fada76a2b, type: 3}
+  m_Name: Sumire
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterId: sumire
+  characterName: "\u85E4\u5BAE\u3059\u307F\u308C"
+  maxHP: 90
+  attack: 4
+  defense: 4
+  moveSpeed: 5.5
+  attackSpeed: 1.2
+  portrait: {fileID: 21300000, guid: 95b2c4e46e6132b47a19095ba1ba9df0, type: 3}
+  animator: {fileID: 0}
+  attackSound: {fileID: 8300000, guid: 59bd9c024a9baf74680ccd74a697e5cd, type: 3}

@@ -51,8 +51,8 @@ public class UltimateAttack : MonoBehaviour
         foreach (var col in hits)
         {
             // 自分自身には当てない
-            if (col.gameObject == gameObject) continue;
-
+            // 仲間(パーティーのキャラ)と自分には当てない
+if (col.GetComponentInParent<PlayerController>() != null) continue;
             if (col.TryGetComponent<IDamageable>(out var target))
             {
                 target.TakeDamage(damage);

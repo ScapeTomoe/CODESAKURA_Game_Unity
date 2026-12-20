@@ -19,5 +19,6 @@ MonoBehaviour:
   defense: 3
   moveSpeed: 7.5
   attackSpeed: 1.6
-  portrait: {fileID: 0}
+  portrait: {fileID: 21300000, guid: 3c3912bb0d91fb64dafa8ca125c6a503, type: 3}
   animator: {fileID: 0}
+  attackSound: {fileID: 8300000, guid: 84462635d869dad4d86d01271c345675, type: 3}

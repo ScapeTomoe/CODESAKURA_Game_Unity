@@ -76,6 +76,12 @@ public class AttackController : MonoBehaviour
 
     private void Attack(float multiplier, float rangeScale, float gaugeGain)
     {
+         // 攻撃音(当たっても外れても鳴らす)
+    if (player.Data != null)
+    {
+        Sfx.Play(player.Data.attackSound);
+    }
+
         int damage = Mathf.RoundToInt(AttackPower * multiplier);
 
         attackHitbox.transform.localScale = baseHitboxScale * rangeScale;
@@ -84,13 +90,16 @@ public class AttackController : MonoBehaviour
         attackHitbox.Overlap(ContactFilter2D.noFilter, results);
 
         foreach (var col in results)
-        {
-            if (col.TryGetComponent<IDamageable>(out var target))
-            {
-                target.TakeDamage(damage);
-                gauge?.Add(gaugeGain);
-            }
-        }
+{
+    // 仲間(パーティーのキャラ)と自分には当てない
+    if (col.GetComponentInParent<PlayerController>() != null) continue;
+
+    if (col.TryGetComponent<IDamageable>(out var target))
+    {
+        target.TakeDamage(damage);
+        gauge?.Add(gaugeGain);
+    }
+}
 
         attackHitbox.transform.localScale = baseHitboxScale;
     }

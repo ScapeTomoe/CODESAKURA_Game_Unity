@@ -32,9 +32,14 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
-        // 今操作しているキャラを、追いかける相手にする
-        Transform target = party.CurrentMember.transform;
-
+        
+        // 一番近い、生きているパーティーメンバーを狙う
+        Transform target = FindNearestMember();
+        if (target == null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
         Vector2 toTarget = (Vector2)target.position - rb.position;
         float distance = toTarget.magnitude;
 
@@ -57,4 +62,24 @@ public class EnemyController : MonoBehaviour
             }
         }
     }
+
+    private Transform FindNearestMember()
+{
+    Transform nearest = null;
+    float best = float.MaxValue;
+
+    foreach (var m in party.Members)
+    {
+        var h = m.GetComponent<HealthController>();
+        if (h == null || h.IsDead) continue;
+
+        float d = Vector2.Distance(rb.position, m.transform.position);
+        if (d < best)
+        {
+            best = d;
+            nearest = m.transform;
+        }
+    }
+    return nearest;
+}
 }

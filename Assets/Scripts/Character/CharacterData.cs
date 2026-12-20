@@ -18,4 +18,7 @@ public class CharacterData : ScriptableObject
 
     public Sprite portrait;
     public RuntimeAnimatorController animator;
+
+    // 通常攻撃・強化攻撃のときに鳴る音
+public AudioClip attackSound;
 }
