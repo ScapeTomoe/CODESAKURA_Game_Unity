@@ -11,33 +11,38 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private PartyManager party;
 
     [Header("湧かせ方")]
-    // 全部で何体出すか
     [SerializeField] private int totalCount = 5;
-    // 何秒ごとに1体出すか
     [SerializeField] private float interval = 3f;
     // 起動してから、最初の1体が出るまでの秒数
     [SerializeField] private float startDelay = 1f;
 
-    [Header("起動条件(両方空なら、最初から起動)")]
-    // このスポナーが全滅したら、自分も起動する
-    [SerializeField] private EnemySpawner startAfterCleared;
-    // このスポナーが起動したら、自分も起動する
-    [SerializeField] private EnemySpawner startAfterStarted;
+    [Header("起動条件(設定したものを全部満たしたら起動)")]
+    // ここに入れたスポナーが、全部停止(全滅)したら
+    [SerializeField] private EnemySpawner[] startAfterCleared = new EnemySpawner[0];
+    // ここに入れたスポナーが、全部起動したら
+    [SerializeField] private EnemySpawner[] startAfterStarted = new EnemySpawner[0];
+    // バトル開始から、この秒数がたったら(0なら待たない)
+    [SerializeField] private float startAfterSeconds = 0f;
+
+    [Header("停止条件(どれか1つでも停止したら停止)")]
+    [SerializeField] private EnemySpawner[] stopWhenCleared = new EnemySpawner[0];
 
     private readonly List<HealthController> spawned =
         new List<HealthController>();
     private int spawnedCount;
     private float nextSpawnTime;
 
-    // 起動済みか(一度起動したら、ずっとtrue)
     public bool IsStarted { get; private set; }
 
-    // 全部出し終えて、出した敵が全員倒れているか
+    // 停止条件で、湧かせるのをやめたか
+    public bool IsStopped { get; private set; }
+
+    // もう敵が増えず、出した敵が全員倒れているか
     public bool IsCleared
     {
         get
         {
-            if (spawnedCount < totalCount) return false;
+            if (!IsStopped && spawnedCount < totalCount) return false;
 
             foreach (var h in spawned)
             {
@@ -50,7 +55,16 @@ public class EnemySpawner : MonoBehaviour
 
     private void Update()
     {
-        // まだ起動していないなら、起動条件を満たしたか見る
+        if (IsStopped) return;
+
+        // 停止は、起動より優先する
+        if (ShouldStop())
+        {
+            IsStopped = true;
+            Debug.Log($"スポナー {name} が停止");
+            return;
+        }
+
         if (!IsStarted)
         {
             if (!CanStart()) return;
@@ -67,18 +81,28 @@ public class EnemySpawner : MonoBehaviour
         nextSpawnTime = Time.time + interval;
     }
 
-    // 起動条件を、全部満たしているか(条件が空なら、満たしている扱い)
     private bool CanStart()
     {
-        if (startAfterCleared != null && !startAfterCleared.IsCleared)
+        if (Time.timeSinceLevelLoad < startAfterSeconds) return false;
+
+        foreach (var s in startAfterCleared)
         {
-            return false;
+            if (s != null && !s.IsCleared) return false;
         }
-        if (startAfterStarted != null && !startAfterStarted.IsStarted)
+        foreach (var s in startAfterStarted)
         {
-            return false;
+            if (s != null && !s.IsStarted) return false;
         }
         return true;
+    }
+
+    private bool ShouldStop()
+    {
+        foreach (var s in stopWhenCleared)
+        {
+            if (s != null && s.IsCleared) return true;
+        }
+        return false;
     }
 
     private void Spawn()
@@ -104,30 +128,34 @@ public class EnemySpawner : MonoBehaviour
     // 自分自身を条件にしてしまった間違いに気づけるようにする
     private void OnValidate()
     {
-        if (startAfterCleared == this || startAfterStarted == this)
+        if (System.Array.IndexOf(startAfterCleared, this) >= 0 ||
+            System.Array.IndexOf(startAfterStarted, this) >= 0 ||
+            System.Array.IndexOf(stopWhenCleared, this) >= 0)
         {
-            Debug.LogWarning($"{name}: 自分自身は起動条件にできません");
+            Debug.LogWarning($"{name}: 自分自身は条件にできません");
         }
     }
 
-    // シーン画面で、湧く場所と、起動条件のつながりが見えるようにする
+    // 黄: 全滅で起動 / 水色: 起動で起動 / 紫: 全滅で停止
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, 0.5f);
 
-        // 黄色の線: 全滅したら起動 / 水色の線: 起動したら起動
-        if (startAfterCleared != null)
+        DrawLines(startAfterCleared, Color.yellow);
+        DrawLines(startAfterStarted, Color.cyan);
+        DrawLines(stopWhenCleared, Color.magenta);
+    }
+
+    private void DrawLines(EnemySpawner[] sources, Color color)
+    {
+        Gizmos.color = color;
+        foreach (var s in sources)
         {
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawLine(
-                startAfterCleared.transform.position, transform.position);
-        }
-        if (startAfterStarted != null)
-        {
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawLine(
-                startAfterStarted.transform.position, transform.position);
+            if (s != null)
+            {
+                Gizmos.DrawLine(s.transform.position, transform.position);
+            }
         }
     }
 }

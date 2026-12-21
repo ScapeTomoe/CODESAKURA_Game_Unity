@@ -9,11 +9,14 @@ EditorBuildSettings:
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
-    path: Assets/Scenes/TestScene.unity
-    guid: b18fc7ff2a4f91d4e9ddf109a1c9c8f0
+    path: Assets/Scenes/SelectScene.unity
+    guid: 13b0982d6587d6542bde900d721ac83e
   - enabled: 1
     path: Assets/Scenes/FormationScene.unity
     guid: a395711d8b17b764782fabead9c4e6b2
+  - enabled: 1
+    path: Assets/Scenes/TestScene.unity
+    guid: b18fc7ff2a4f91d4e9ddf109a1c9c8f0
   - enabled: 1
     path: Assets/Scenes/ShopScene.unity
     guid: 8f57a26ea9caa1441b1bcf46e530a6a7

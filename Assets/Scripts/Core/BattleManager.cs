@@ -35,7 +35,7 @@ private int earnedMoney;
 [SerializeField] private TMP_Text retryLabel;
 [SerializeField] private Button backButton;
 // 「戻る」で開く、編成画面のシーン名
-[SerializeField] private string formationSceneName = "FormationScene";
+[SerializeField] private string formationSceneName = "SelectScene";
     [Header("効果音")]
 [SerializeField] private AudioClip victorySound;
 [SerializeField] private AudioClip defeatSound;
@@ -63,6 +63,8 @@ private void OnAnyDied(HealthController who)
 }
     private void Start()
     {
+        spawners = System.Array.FindAll(spawners, s => s != null && s.gameObject.activeInHierarchy);
+enemies = System.Array.FindAll(enemies, e => e != null && e.gameObject.activeInHierarchy);
         if (resultText != null)
         {
             resultText.text = "";

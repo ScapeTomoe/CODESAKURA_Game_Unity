@@ -9,6 +9,7 @@
 
 .vs/
 .idea/
+Outputs/
 *.csproj
 *.sln
 *.suo

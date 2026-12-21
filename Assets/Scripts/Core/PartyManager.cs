@@ -56,7 +56,7 @@ private GameObject[] BuildParty()
         }
         else
         {
-            // 編成を通っていないとき(TestSceneを直接Playしたとき)は左から4人
+            // 編成を通っていないとき(BattleSceneを直接Playしたとき)は左から4人
             chosen = result.Count < 4;
         }
 
