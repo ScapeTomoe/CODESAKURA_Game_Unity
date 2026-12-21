@@ -1,22 +1,23 @@
-using UnityEngine;
-
-// 所持金。シーンをまたいでも残る
+// 所持金。セーブデータに保存されるので、ゲームを閉じても残る
 public static class PlayerWallet
 {
-    public static int Money { get; private set; }
+    public static int Money => SaveManager.Data.money;
 
     public static void Add(int amount)
     {
-        if (amount > 0)
-        {
-            Money += amount;
-        }
+        if (amount <= 0) return;
+
+        SaveManager.Data.money += amount;
+        SaveManager.Save();
     }
 
-    // Unityの設定次第で、前の再生の状態が残らないようにする
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics()
+    // お金が足りていれば、引いてtrueを返す。足りなければ何もせずfalse
+    public static bool TrySpend(int amount)
     {
-        Money = 0;
+        if (amount < 0 || SaveManager.Data.money < amount) return false;
+
+        SaveManager.Data.money -= amount;
+        SaveManager.Save();
+        return true;
     }
 }

@@ -11,7 +11,7 @@ public class PartyManager : MonoBehaviour
     [Header("画面のバー")]
     [SerializeField] private HPBarUI hpBar;
     [SerializeField] private UltimateBarUI ultimateBar;
-
+    [SerializeField] private SkillIconUI skillIcons;
     private static readonly Key[] SwitchKeys =
         { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
 
@@ -183,5 +183,12 @@ private GameObject[] BuildParty()
         {
             ultimateBar.SetTarget(current.GetComponent<UltimateGauge>());
         }
+        if (skillIcons != null)
+{
+    skillIcons.SetTarget(
+        current.GetComponent<PlayerController>().Data,
+        current.GetComponent<AttackController>(),
+        current.GetComponent<UltimateGauge>());
+}
     }
 }

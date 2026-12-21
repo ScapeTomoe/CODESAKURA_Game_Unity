@@ -28,10 +28,18 @@ public class AttackController : MonoBehaviour
     private UltimateGauge gauge;
     private Vector3 baseHitboxScale;
     private float nextAttackTime;
+    // 直前の攻撃の待ち時間(アイコンの表示用)
+private float currentInterval;
+
+// 次に攻撃できるまでの残り割合(0なら使える、1なら撃った直後)
+public float CooldownRatio =>
+    currentInterval <= 0f
+        ? 0f
+        : Mathf.Clamp01((nextAttackTime - Time.time) / currentInterval);
     private readonly List<Collider2D> results = new List<Collider2D>();
 
     private int AttackPower =>
-        player.Data != null ? player.Data.attack : fallbackAttack;
+    player.Data != null ? player.Data.EffectiveAttack : fallbackAttack;
 
     private float AttackSpeed =>
         player.Data != null ? player.Data.attackSpeed : fallbackAttackSpeed;
@@ -52,17 +60,18 @@ public class AttackController : MonoBehaviour
         if (Time.time < nextAttackTime) return;
 
         if (kb.jKey.wasPressedThisFrame)
-        {
-            // 攻撃速度が高いほど、次の攻撃までの待ち時間が短くなる
-            nextAttackTime = Time.time + normalInterval / AttackSpeed;
-            Attack(normalMultiplier, 1f, normalGauge);
-        }
-        else if (kb.kKey.wasPressedThisFrame)
-        {
-            nextAttackTime = Time.time + strongInterval / AttackSpeed;
-            Debug.Log("強化攻撃!");
-            Attack(strongMultiplier, strongRangeScale, strongGauge);
-        }
+{
+    currentInterval = normalInterval / AttackSpeed;
+    nextAttackTime = Time.time + currentInterval;
+    Attack(normalMultiplier, 1f, normalGauge);
+}
+else if (kb.kKey.wasPressedThisFrame)
+{
+    currentInterval = strongInterval / AttackSpeed;
+    nextAttackTime = Time.time + currentInterval;
+    Debug.Log("強化攻撃!");
+    Attack(strongMultiplier, strongRangeScale, strongGauge);
+}
     }
 
     private void UpdateHitboxDirection()

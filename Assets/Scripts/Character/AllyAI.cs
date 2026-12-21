@@ -29,8 +29,7 @@ public class AllyAI : MonoBehaviour
     private float nextAttackTime;
 
     private int AttackPower =>
-        player.Data != null ? player.Data.attack : 10;
-
+    player.Data != null ? player.Data.EffectiveAttack : 10;
     private float AttackSpeed =>
         player.Data != null ? player.Data.attackSpeed : 1f;
 

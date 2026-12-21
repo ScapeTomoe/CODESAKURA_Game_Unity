@@ -24,7 +24,7 @@ private static void ResetStatics()
 }
     // データがあればその値、なければInspectorの値
     public int MaxHP =>
-        characterData != null ? characterData.maxHP : maxHP;
+    characterData != null ? characterData.EffectiveMaxHP : maxHP;
 
     private void Awake()
     {

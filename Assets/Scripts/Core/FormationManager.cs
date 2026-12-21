@@ -13,7 +13,9 @@ public class FormationManager : MonoBehaviour
 
     // 出撃ボタン
     [SerializeField] private Button startButton;
-
+    // ショップ画面に行くボタン
+[SerializeField] private Button shopButton;
+[SerializeField] private string shopSceneName = "ShopScene";
     // 出撃したときに開く、戦闘シーンの名前
     [SerializeField] private string battleSceneName = "TestScene";
 
@@ -55,6 +57,10 @@ public class FormationManager : MonoBehaviour
         {
             startButton.onClick.AddListener(StartBattle);
         }
+        if (shopButton != null)
+{
+    shopButton.onClick.AddListener(OpenShop);
+}
         UpdateStartButton();
     }
 
@@ -134,4 +140,12 @@ public class FormationManager : MonoBehaviour
         yield return new WaitForSeconds(startDelay);
         SceneManager.LoadScene(battleSceneName);
     }
+
+    private void OpenShop()
+{
+    // 出撃の待ち時間中は、移動しない
+    if (isStarting) return;
+
+    SceneManager.LoadScene(shopSceneName);
+}
 }

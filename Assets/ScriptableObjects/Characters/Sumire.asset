@@ -19,6 +19,8 @@ MonoBehaviour:
   defense: 4
   moveSpeed: 5.5
   attackSpeed: 1.2
+  strongAttackIcon: {fileID: 1379671409445691447, guid: 410d40a0d422c0c40ae25875cbbefe19, type: 3}
+  ultimateIcon: {fileID: -6715360745120830797, guid: 394985ae66cdd1f4b96798477f5a157b, type: 3}
   portrait: {fileID: 21300000, guid: 95b2c4e46e6132b47a19095ba1ba9df0, type: 3}
   animator: {fileID: 0}
   attackSound: {fileID: 8300000, guid: 59bd9c024a9baf74680ccd74a697e5cd, type: 3}
