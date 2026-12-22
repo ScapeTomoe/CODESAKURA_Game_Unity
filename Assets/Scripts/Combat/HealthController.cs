@@ -11,7 +11,8 @@ public class HealthController : MonoBehaviour, IDamageable
     [Header("倒れたとき")]
     [SerializeField] private bool destroyOnDeath = false;
     [SerializeField] private float destroyDelay = 0.5f;
-
+        [Header("効果音")]
+    [SerializeField] private AudioClip downSound;
     public int CurrentHP { get; private set; }
     public bool IsDead => CurrentHP <= 0;
     // 誰かが倒れたときに知らせる(戦闘の集計用)
@@ -38,9 +39,10 @@ private static void ResetStatics()
         CurrentHP = Mathf.Max(0, CurrentHP - damage);
         Debug.Log($"{name} が {damage} ダメージ! 残りHP: {CurrentHP}");
 
-        if (IsDead)
+                if (IsDead)
         {
             Debug.Log($"{name} は倒れた!");
+            if (downSound != null) Sfx.Play(downSound);
             AnyDied?.Invoke(this);
             if (destroyOnDeath)
             {

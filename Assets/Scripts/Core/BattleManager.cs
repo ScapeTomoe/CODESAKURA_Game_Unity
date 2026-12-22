@@ -36,6 +36,8 @@ private int earnedMoney;
 [SerializeField] private Button backButton;
 // 「戻る」で開く、編成画面のシーン名
 [SerializeField] private string formationSceneName = "SelectScene";
+    [Header("BGM")]
+    [SerializeField] private BgmPlayer bgm;
     [Header("効果音")]
 [SerializeField] private AudioClip victorySound;
 [SerializeField] private AudioClip defeatSound;
@@ -136,6 +138,7 @@ private void BackToFormation()
     private void EndBattle(bool won)
 {
     battleEnded = true;
+        if (bgm != null) bgm.FadeOut(1f);
     clearTime = Time.timeSinceLevelLoad;
 
     // 戦闘が終わったら、敵を湧かせるのをやめる
@@ -143,11 +146,11 @@ private void BackToFormation()
     {
         if (spawner != null) spawner.enabled = false;
     }
-
-    // 勝ったときだけ、クリアボーナスを足す
+        // 勝ったときだけ、クリアボーナスを足す
     if (won)
     {
         earnedMoney += clearBonus;
+        StageProgress.MarkCleared(StageSelection.StageNumber);
     }
     PlayerWallet.Add(earnedMoney);
 

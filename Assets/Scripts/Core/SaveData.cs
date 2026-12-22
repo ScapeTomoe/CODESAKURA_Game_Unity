@@ -9,6 +9,8 @@ public class SaveData
 
     // ショップで買った商品のレベル
     public List<ItemLevel> itemLevels = new List<ItemLevel>();
+    // クリア済みのステージ番号(1, 2, 3...)
+    public List<int> clearedStages = new List<int>();
 }
 
 [Serializable]

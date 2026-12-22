@@ -8,10 +8,10 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Party
   - Water
   - UI
-  - 
+  - Enemy
   - 
   - 
   - 
@@ -41,10 +41,10 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
-  - name: Normal
+  - name: Party
     uniqueID: 3911059635
     locked: 0
-  - name: Background
+  - name: Enemy
     uniqueID: 347653353
     locked: 0
   m_RenderingLayers:

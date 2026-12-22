@@ -8,7 +8,8 @@ public class EnemyController : MonoBehaviour
 
     [SerializeField] private float moveSpeed = 2f;
     [SerializeField] private float stopDistance = 1.0f;
-
+        [Header("効果音")]
+    [SerializeField] private AudioClip attackSound;
     [Header("攻撃")]
     [SerializeField] private float attackRange = 1.3f;
     [SerializeField] private int attackDamage = 5;
@@ -59,13 +60,14 @@ public int RewardMoney => rewardMoney;
         {
             nextAttackTime = Time.time + attackInterval;
 
-            if (target.TryGetComponent<IDamageable>(out var damageable))
+                        if (target.TryGetComponent<IDamageable>(out var damageable))
             {
+                if (attackSound != null) Sfx.Play(attackSound);
                 damageable.TakeDamage(attackDamage);
             }
         }
     }
-
+    public PartyManager Party => party;
     // スポナーから、追いかける相手(パーティー管理)を教えてもらう
 public void SetParty(PartyManager value)
 {
